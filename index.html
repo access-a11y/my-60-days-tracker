@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>60 Days Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-width: 120px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .day-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .day-card.completed {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .day-card.completed::after {
+            content: "✓";
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .day-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .day-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .day-note {
+            margin-top: 8px;
+            font-size: 0.7rem;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .day-tasks-preview {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 5px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .task-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ddd;
+        }
+
+        .task-dot.completed {
+            background: #28a745;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 95%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .tasks-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .task-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .task-item.completed {
+            border-left-color: #28a745;
+            background: #e8f5e8;
+        }
+
+        .task-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .task-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .task-title {
+            font-weight: bold;
+            color: #333;
+            flex: 1;
+        }
+
+        .task-details {
+            margin-left: 35px;
+        }
+
+        .refresh-section {
+            background: #f1f3f4;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .refresh-status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .refresh-status.active {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .refresh-status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .vpn-section {
+            background: #f1f3f4;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .vpn-item {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+            font-size: 0.9rem;
+        }
+
+        .vpn-timer {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .message-section {
+            background: #f1f3f4;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .message-item {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+            font-size: 0.9rem;
+        }
+
+        .message-item.warning {
+            border-left-color: #ffc107;
+            background: #fff8e1;
+        }
+
+        .message-item.late-reply {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .warning-indicator {
+            color: #ffc107;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .late-indicator {
+            color: #dc3545;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .message-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin: 5px 5px 0 0;
+        }
+
+        .message-btn:hover {
+            background: #0056b3;
+        }
+
+        .message-btn.delete {
+            background: #dc3545;
+        }
+
+        .message-btn.delete:hover {
+            background: #c82333;
+        }
+
+        .message-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .time-input-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .time-input-group label {
+            min-width: 120px;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 2000;
+            max-width: 400px;
+            display: none;
+        }
+
+        .notification.warning {
+            background: #dc3545;
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification-buttons {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .notification-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .notification-btn.yes {
+            background: #28a745;
+            color: white;
+        }
+
+        .notification-btn.no {
+            background: #6c757d;
+            color: white;
+        }
+
+        .missed-counter {
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        .message-modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        .message-modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .days-grid {
+                grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+                gap: 10px;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .time-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .notification {
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>60 Days Challenge Tracker</h1>
+            <p>Track your daily progress and achieve your goals!</p>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="completedDays">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="remainingDays">60</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="progressPercent">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" onclick="forceReset()" type="button">🔄 Force Reset All</button>
+                <button class="btn btn-secondary" onclick="exportProgress()" type="button">📁 Export Progress</button>
+            </div>
+        </div>
+
+        <div class="days-grid" id="daysGrid">
+            <!-- Days will be generated by JavaScript -->
+            <noscript>
+                <div style="text-align: center; padding: 40px; background: #fff3cd; border-radius: 10px; margin-top: 20px;">
+                    <h3>JavaScript Required</h3>
+                    <p>Please enable JavaScript in your browser to use the 60 Days Challenge Tracker.</p>
+                </div>
+            </noscript>
+        </div>
+        
+        <!-- Loading indicator -->
+        <div id="loadingIndicator" style="text-align: center; padding: 40px; display: none;">
+            <div style="font-size: 1.2rem; color: #667eea;">Loading tracker...</div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="refreshNotification" class="notification">
+        <div id="notificationText">🔄 REFRESH CHECK REMINDER</div>
+        <div id="countdownTimer" style="background: #dc3545; color: white; padding: 8px; border-radius: 5px; margin: 10px 0; text-align: center; font-weight: bold; font-size: 1.1rem;">
+            ⏰ Time remaining: <span id="timeLeft">2:00</span>
+        </div>
+        <div style="margin: 15px 0;">
+            <label style="display: block; margin-bottom: 8px; font-weight: bold; color: white;">
+                Type the following text to confirm:
+            </label>
+            <div style="background: #fff; padding: 8px; border-radius: 4px; margin-bottom: 8px; color: #333; font-style: italic; text-align: center; font-size: 1.1rem;">
+                "checked working"
+            </div>
+            <input type="text" id="confirmationText" placeholder="Type: checked working" 
+                   style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-size: 1rem;">
+        </div>
+        <div class="notification-buttons">
+            <button class="notification-btn yes" onclick="checkConfirmationText()" type="button">✅ Submit Confirmation</button>
+            <button class="notification-btn no" onclick="hideNotification()" type="button">❌ Dismiss</button>
+        </div>
+    </div>
+
+    <!-- VPN Popup Notification -->
+    <div id="vpnNotification" class="notification">
+        <div id="vpnNotificationText">Time for your VPN visit!</div>
+        <div id="vpnCountdownTimer" style="background: #28a745; color: white; padding: 8px; border-radius: 5px; margin: 10px 0; text-align: center; font-weight: bold; font-size: 1.1rem;">
+            ⏰ Execution window: <span id="vpnTimeLeft">10:00</span>
+        </div>
+        <div class="notification-buttons">
+            <button class="notification-btn yes" onclick="openVpnFromNotification()">🚀 Start VPN Visit</button>
+            <button class="notification-btn no" onclick="hideVpnNotification()">❌ Skip This Visit</button>
+        </div>
+    </div>
+
+    <!-- Main Day Modal -->
+    <div id="dayModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Day 1</h2>
+            
+            <div class="tasks-container" id="tasksContainer">
+                <!-- Tasks will be loaded here -->
+            </div>
+            
+            <div class="form-group">
+                <label for="dayNote">Additional notes:</label>
+                <textarea id="dayNote" placeholder="Any additional thoughts or reflections..."></textarea>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveDayData()">Save</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VPN Modal -->
+    <div id="vpnModal" class="message-modal">
+        <div class="message-modal-content">
+            <span class="close" onclick="closeVpnModal()">&times;</span>
+            <h3 id="vpnModalTitle">Add VPN Visit</h3>
+            
+            <div class="form-group">
+                <label>Keyword:</label>
+                <input type="text" id="vpnKeyword" placeholder="Enter the keyword you searched for">
+            </div>
+            <div class="form-group">
+                <label>Country:</label>
+                <select id="vpnCountry">
+                    <option value="">Select Country</option>
+                    <option value="United States">United States</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Canada">Canada</option>
+                    <option value="Australia">Australia</option>
+                    <option value="Germany">Germany</option>
+                    <option value="France">France</option>
+                    <option value="India">India</option>
+                    <option value="Japan">Japan</option>
+                    <option value="Brazil">Brazil</option>
+                    <option value="Netherlands">Netherlands</option>
+                    <option value="Singapore">Singapore</option>
+                    <option value="Switzerland">Switzerland</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Result:</label>
+                <select id="vpnSuccess">
+                    <option value="">Select Result</option>
+                    <option value="true">Success ✅</option>
+                    <option value="false">Failed ❌</option>
+                </select>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveVpnData()">Save VPN Visit</button>
+                <button class="btn btn-secondary" onclick="closeVpnModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="messageModal" class="message-modal">
+        <div class="message-modal-content">
+            <span class="close" onclick="closeMessageModal()">&times;</span>
+            <h3 id="messageModalTitle">Message Details</h3>
+            
+            <div id="receivedMessageForm" style="display: none;">
+                <div class="time-input-group">
+                    <label>Message Received:</label>
+                    <input type="datetime-local" id="messageTime">
+                </div>
+                <div class="time-input-group">
+                    <label>Reply Sent:</label>
+                    <input type="datetime-local" id="replyTime">
+                </div>
+            </div>
+            
+            <div id="sentMessageForm" style="display: none;">
+                <div class="form-group">
+                    <label>Account Year:</label>
+                    <input type="text" id="accountYear" placeholder="e.g., 2023, 2024">
+                </div>
+                <div class="form-group">
+                    <label>Level:</label>
+                    <input type="text" id="accountLevel" placeholder="e.g., Level 1, Level 2">
+                </div>
+                <div class="form-group">
+                    <label>Gig Niche:</label>
+                    <input type="text" id="gigNiche" placeholder="e.g., Graphic Design, Writing">
+                </div>
+                <div class="time-input-group">
+                    <label>Message Sent:</label>
+                    <input type="datetime-local" id="sentTime">
+                </div>
+                <div class="time-input-group">
+                    <label>Reply Received:</label>
+                    <input type="datetime-local" id="replyReceived">
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveMessageData()">Save</button>
+                <button class="btn btn-secondary" onclick="closeMessageModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Wrap everything in an IIFE to avoid conflicts
+        (function() {
+            'use strict';
+            
+            console.log('60 Days Tracker Script Loading...');
+            
+            // Check if we're in Elementor editor
+            const isElementorEditor = window.elementor !== undefined || window.elementorFrontend !== undefined;
+            console.log('Elementor detected:', isElementorEditor);
+            
+            // Make functions globally available for onclick handlers
+            window.forceReset = forceReset;
+            window.exportProgress = exportProgress;
+            window.openDayModal = openDayModal;
+            window.saveDayData = saveDayData;
+            window.closeModal = closeModal;
+            window.toggleTask = toggleTask;
+            window.addVpnVisit = addVpnVisit;
+            window.saveVpnData = saveVpnData;
+            window.deleteVpnVisit = deleteVpnVisit;
+            window.closeVpnModal = closeVpnModal;
+            window.openVpnFromNotification = openVpnFromNotification;
+            window.hideVpnNotification = hideVpnNotification;
+            window.addMessage = addMessage;
+            window.editMessage = editMessage;
+            window.addSentMessage = addSentMessage;
+            window.editSentMessage = editSentMessage;
+            window.deleteMessage = deleteMessage;
+            window.saveMessageData = saveMessageData;
+            window.closeMessageModal = closeMessageModal;
+            window.checkConfirmationText = checkConfirmationText;
+            window.hideNotification = hideNotification;
+            window.startSetupTimer = startSetupTimer;
+            window.completeSetupStep = completeSetupStep;
+            
+        let dayData = {};
+        let currentDay = null;
+        let currentTaskIndex = null;
+        let currentMessageIndex = null;
+        let messageModalType = null;
+        let refreshNotificationTimer = null;
+        let notificationTimeout = null;
+        let countdownInterval = null;
+        let vpnReminderTimer = null;
+        let vpnExecutionTimer = null;
+        let vpnCountdownInterval = null;
+        let missedChecks = parseInt(localStorage.getItem('missedRefreshChecks') || '0');
+        
+        // Task timing variables
+        let dolphinTimer = null;
+        let ipTimer = null;
+        let gmailTimer = null;
+        let fiverrTimer = null;
+        let taskTimers = {};
+        let setupTimers = {};
+        let setupIntervals = {};
+
+        // Initialize the tracker
+        function initTracker() {
+            console.log('InitTracker called at:', new Date().toISOString());
+            try {
+                // Try to load data from localStorage
+                try {
+                    dayData = JSON.parse(localStorage.getItem('60dayTracker')) || {};
+                } catch (e) {
+                    console.log('LocalStorage not available or data corrupted, using empty data');
+                    dayData = {};
+                }
+                
+                // Show loading indicator
+                const loadingIndicator = document.getElementById('loadingIndicator');
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none';
+                }
+                
+                // Check if grid exists
+                const grid = document.getElementById('daysGrid');
+                if (!grid) {
+                    console.error('Days grid element not found!');
+                    return;
+                }
+                
+                console.log('Grid element found, generating days...');
+                generateDaysGrid();
+                updateStats();
+                
+                // Only start notifications if not in editor
+                if (!window.elementor) {
+                    startRefreshNotifications();
+                }
+                
+                console.log('Tracker initialized successfully with', Object.keys(dayData).length, 'days of data');
+            } catch (error) {
+                console.error('Error initializing tracker:', error);
+                // Try to show error message to user
+                const grid = document.getElementById('daysGrid');
+                if (grid) {
+                    grid.innerHTML = '<div style="text-align: center; padding: 40px; background: #f8d7da; border-radius: 10px; margin-top: 20px;"><h3>Error Loading Tracker</h3><p>There was an error loading the tracker. Error: ' + error.message + '</p></div>';
+                }
+            }
+        }
+
+        // Refresh notification system
+        function startRefreshNotifications() {
+            console.log('Starting refresh notifications...');
+            function checkTimeAndSchedule() {
+                const now = new Date();
+                const hours = now.getHours();
+                
+                if (hours >= 10 && hours < 19) {
+                    scheduleNextNotification();
+                } else {
+                    const tomorrow10AM = new Date();
+                    tomorrow10AM.setDate(tomorrow10AM.getDate() + (hours >= 19 ? 1 : 0));
+                    tomorrow10AM.setHours(10, 0, 0, 0);
+                    
+                    const timeUntil10AM = tomorrow10AM.getTime() - now.getTime();
+                    setTimeout(checkTimeAndSchedule, timeUntil10AM);
+                }
+            }
+            
+            checkTimeAndSchedule();
+        }
+
+        function scheduleNextNotification() {
+            if (refreshNotificationTimer) {
+                clearTimeout(refreshNotificationTimer);
+            }
+            
+            console.log('Scheduling next notification in 30 minutes...');
+            
+            refreshNotificationTimer = setTimeout(() => {
+                console.log('Showing refresh notification popup...');
+                showRefreshNotification();
+            }, 30 * 60 * 1000); // 30 minutes
+        }
+
+        function showRefreshNotification() {
+            console.log('Displaying refresh notification popup!');
+            const notification = document.getElementById('refreshNotification');
+            document.getElementById('notificationText').innerHTML = 
+                `<strong>🔄 REFRESH CHECK REMINDER</strong><br>
+                Check your phone/device - is the auto-refresh tool still running?<br>
+                <small style="color: #ffeb3b;">You must manually type the confirmation text below</small><br>
+                ${missedChecks > 0 ? `<span style="color: #dc3545;">Missed checks: ${missedChecks}</span>` : ''}`;
+            
+            document.getElementById('confirmationText').value = '';
+            notification.style.display = 'block';
+            
+            startCountdownTimer();
+            
+            setTimeout(() => {
+                document.getElementById('confirmationText').focus();
+            }, 100);
+            
+            notificationTimeout = setTimeout(() => {
+                console.log('Auto-missing notification (2 minutes timeout reached)');
+                missedChecks++;
+                localStorage.setItem('missedRefreshChecks', missedChecks.toString());
+                hideNotification();
+                updateRefreshTaskStatus();
+            }, 2 * 60 * 1000); // 2 minutes
+        }
+
+        function startCountdownTimer() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            
+            let timeLeft = 2 * 60; // 2 minutes in seconds
+            const timerElement = document.getElementById('timeLeft');
+            
+            function updateTimer() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                timerElement.textContent = timeString;
+                
+                const timerContainer = document.getElementById('countdownTimer');
+                if (timeLeft <= 60) {
+                    timerContainer.style.background = '#dc3545';
+                    timerContainer.style.animation = 'pulse 1s infinite';
+                } else {
+                    timerContainer.style.background = '#6c757d';
+                }
+                
+                timeLeft--;
+                
+                if (timeLeft < 0) {
+                    clearInterval(countdownInterval);
+                }
+            }
+            
+            updateTimer();
+            countdownInterval = setInterval(updateTimer, 1000);
+        }
+
+        function checkConfirmationText() {
+            console.log('Submit confirmation button clicked');
+            const userText = document.getElementById('confirmationText').value.trim();
+            const requiredText = "checked working";
+            
+            if (userText.toLowerCase() === requiredText.toLowerCase()) {
+                console.log('Confirmation text matches!');
+                confirmRefresh();
+            } else {
+                alert(`Please type exactly: "${requiredText}"\n\nYou typed: "${userText}"`);
+                document.getElementById('confirmationText').focus();
+            }
+        }
+
+        function confirmRefresh() {
+            console.log('User confirmed refresh is running');
+            
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            
+            clearTimeout(notificationTimeout);
+            hideNotification();
+            scheduleNextNotification();
+            updateRefreshTaskStatus();
+        }
+
+        function hideNotification() {
+            console.log('Hiding notification popup');
+            document.getElementById('refreshNotification').style.display = 'none';
+            document.getElementById('confirmationText').value = '';
+            
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            
+            clearTimeout(notificationTimeout);
+            scheduleNextNotification();
+        }
+
+        function updateRefreshTaskStatus() {
+            if (currentDay && dayData[currentDay]) {
+                loadDayTasks(currentDay);
+            }
+        }
+
+        // Generate the days grid
+        function generateDaysGrid() {
+            const grid = document.getElementById('daysGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= 60; i++) {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                dayCard.onclick = () => openDayModal(i);
+
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = i;
+
+                const dayLabel = document.createElement('div');
+                dayLabel.className = 'day-label';
+                dayLabel.textContent = 'Day';
+
+                dayCard.appendChild(dayNumber);
+                dayCard.appendChild(dayLabel);
+
+                if (!dayData[i]) {
+                    dayData[i] = initializeDefaultTasks();
+                }
+
+                const tasks = dayData[i].tasks || [];
+                const completedTasks = tasks.filter(task => task.completed).length;
+                if (completedTasks === tasks.length && tasks.length > 0) {
+                    dayCard.classList.add('completed');
+                }
+
+                if (tasks.length > 0) {
+                    const tasksPreview = document.createElement('div');
+                    tasksPreview.className = 'day-tasks-preview';
+                    
+                    tasks.forEach(task => {
+                        const dot = document.createElement('div');
+                        dot.className = 'task-dot';
+                        if (task.completed) dot.classList.add('completed');
+                        tasksPreview.appendChild(dot);
+                    });
+                    
+                    dayCard.appendChild(tasksPreview);
+                }
+
+                if (dayData[i].note) {
+                    const dayNote = document.createElement('div');
+                    dayNote.className = 'day-note';
+                    dayNote.textContent = dayData[i].note.substring(0, 15) + (dayData[i].note.length > 15 ? '...' : '');
+                    dayCard.appendChild(dayNote);
+                }
+
+                grid.appendChild(dayCard);
+            }
+            
+            localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+        }
+
+        // Initialize default tasks for each day
+        function initializeDefaultTasks() {
+            console.log('Creating new task structure with workflow...');
+            return {
+                tasks: [
+                    {
+                        id: 'refresher',
+                        title: 'AUTO REFRESH ALERT (Select to turn on)',
+                        completed: false,
+                        type: 'refresher'
+                    },
+                    {
+                        id: 'vpn_visits',
+                        title: 'VPN VISITS (8 visits required, 10 AM - 7 PM)',
+                        completed: false,
+                        type: 'vpn_visits',
+                        visits: [],
+                        maxVisits: 8,
+                        scheduledTimes: [],
+                        vpnScheduleActive: false
+                    },
+                    {
+                        id: 'messages_received',
+                        title: 'Messaging (Get 2 Messages from Fiverr Accounts)',
+                        completed: false,
+                        type: 'messages_received',
+                        messages: [],
+                        workflow: {
+                            keywords: ['Google Maps', 'Google My Business SEO', 'Google Map Citation', 'Google Map SEO', 'SEO', 'Local SEO'],
+                            sellerTemplates: [
+                                "Hi, I came across your gig while searching for Local SEO services. Can you tell me how your strategy improves Google Maps rankings and if you provide monthly reports?",
+                                "Hello, I'm interested in your SEO gig. Could you share more details on how many backlinks and Google Map citations you include in your package?",
+                                "Hey, I'm looking to boost my Google My Business profile visibility. Do you also optimize categories and handle technical SEO issues along with citations?"
+                            ],
+                            selfGigTemplate: "Hi, I need help with improving my business rankings on Google Maps and Local SEO. Can you explain your process and expected results?",
+                            selfReplyTemplate: "Hello! Thank you for reaching out. I provide a complete Local SEO solution that includes Google Map citations, category optimization, and technical fixes to boost your Google My Business ranking. I'll also share detailed reports so you can track progress. Please share your business link, and I'll run a quick analysis for you."
+                        }
+                    },
+                    {
+                        id: 'messages_sent',
+                        title: 'Send messages to 3 accounts (select new sellers)',
+                        completed: false,
+                        type: 'messages_sent',
+                        messages: []
+                    }
+                ],
+                note: ''
+            };
+        }
+
+        // Open day modal
+        function openDayModal(dayNumber) {
+            currentDay = dayNumber;
+            document.getElementById('modalTitle').textContent = `Day ${dayNumber}`;
+            document.getElementById('dayNote').value = dayData[dayNumber].note || '';
+            
+            loadDayTasks(dayNumber);
+            document.getElementById('dayModal').style.display = 'block';
+        }
+
+        // Load tasks for the current day
+        function loadDayTasks(dayNumber) {
+            const container = document.getElementById('tasksContainer');
+            container.innerHTML = '';
+            
+            const tasks = dayData[dayNumber].tasks || [];
+            const completedCount = tasks.filter(t => t.completed).length;
+            
+            const progressHeader = document.createElement('div');
+            progressHeader.innerHTML = `<h3>Daily Tasks Progress: ${completedCount}/${tasks.length} completed</h3>`;
+            progressHeader.style.marginBottom = '20px';
+            progressHeader.style.textAlign = 'center';
+            container.appendChild(progressHeader);
+
+            tasks.forEach((task, index) => {
+                console.log(`Processing task ${index}:`, task.id, task.title);
+                
+                const taskDiv = document.createElement('div');
+                taskDiv.className = 'task-item' + (task.completed ? ' completed' : '');
+                
+                const taskHeader = document.createElement('div');
+                taskHeader.className = 'task-header';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'task-checkbox';
+                checkbox.checked = task.completed;
+                checkbox.onchange = () => toggleTask(index);
+                
+                const title = document.createElement('div');
+                title.className = 'task-title';
+                title.textContent = task.title;
+                
+                if (task.id === 'refresher' && missedChecks > 0) {
+                    const missedSpan = document.createElement('span');
+                    missedSpan.className = 'missed-counter';
+                    missedSpan.textContent = `Missed: ${missedChecks}`;
+                    title.appendChild(missedSpan);
+                }
+                
+                taskHeader.appendChild(checkbox);
+                taskHeader.appendChild(title);
+                taskDiv.appendChild(taskHeader);
+                
+                const details = document.createElement('div');
+                details.className = 'task-details';
+                
+                if (task.id === 'refresher') {
+                    details.appendChild(createRefreshSection(task, index));
+                } else if (task.id === 'vpn_visits') {
+                    details.appendChild(createVpnSection(task, index));
+                } else if (task.id === 'messages_received') {
+                    // Check existing progress to determine which steps should be disabled
+                    const setupProgress = task.setupProgress || {};
+                    const dolphinCompleted = setupProgress.dolphin && setupProgress.dolphin.completed;
+                    const ipCompleted = setupProgress.ip && setupProgress.ip.completed;
+                    const gmailCompleted = setupProgress.gmail && setupProgress.gmail.completed;
+                    const fiverrCompleted = setupProgress.fiverr && setupProgress.fiverr.completed;
+                    
+                    // Add workflow guide for messages_received
+                    const workflowDiv = document.createElement('div');
+                    workflowDiv.style.background = '#e3f2fd';
+                    workflowDiv.style.padding = '20px';
+                    workflowDiv.style.margin = '15px 35px';
+                    workflowDiv.style.borderRadius = '10px';
+                    workflowDiv.style.border = '3px solid #1976d2';
+                    
+                    workflowDiv.innerHTML = `
+                        <h3 style="color: #1976d2; text-align: center; margin-bottom: 20px; font-size: 1.5rem;">
+                            📋 FIVERR ACCOUNT WORKFLOW
+                        </h3>
+                        
+                        <!-- ACCOUNT SETUP PROCESS (FIRST) -->
+                        <details style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;" open>
+                            <summary style="cursor: pointer; font-weight: bold; color: #d32f2f; font-size: 1.2rem; margin-bottom: 15px;">
+                                🔄 ACCOUNT SETUP PROCESS
+                            </summary>
+                            
+                            <div style="margin-top: 15px;">
+                                <!-- Step 1: Dolphin Anty Browser -->
+                                <div id="dolphin-container-${index}" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #007bff;">
+                                    ${!dolphinCompleted && !ipCompleted && !gmailCompleted && !fiverrCompleted ? '' : '<div class="lock-indicator" style="background: #ffc107; color: #856404; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem;">🔒 Complete previous step first</div>'}
+                                    <h4 style="color: #007bff; margin-bottom: 10px;">📱 Step 1: Dolphin Anty Browser</h4>
+                                    <p style="margin-bottom: 10px;">Open Dolphin Anty anti-detect browser with profile</p>
+                                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'dolphin', 'new', 15)" style="background: #007bff;" ${dolphinCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                            🆕 New Profile (15 min)
+                                        </button>
+                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'dolphin', 'existing', 5)" style="background: #28a745;" ${dolphinCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                            📂 Existing Profile (5 min)
+                                        </button>
+                                    </div>
+                                    <div id="dolphin-timer-${index}" style="display: none;">
+                                        <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                <span>⏱️ Time Remaining: <strong id="dolphin-time-${index}">--:--</strong></span>
+                                                <button class="message-btn" onclick="completeSetupStep(${index}, 'dolphin')" style="background: #28a745;">
+                                                    ✅ Complete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="dolphin-status-${index}" style="margin-top: 10px;">${dolphinCompleted ? '<span style="color: #28a745;">✅ Completed</span>' : ''}</div>
+                                </div>
+                                
+                                <!-- Step 2: IP Process -->
+                                <div id="ip-container-${index}" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #28a745;">
+                                    ${!dolphinCompleted ? '<div class="lock-indicator" style="background: #ffc107; color: #856404; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem;">🔒 Complete previous step first</div>' : ''}
+                                    <h4 style="color: #28a745; margin-bottom: 10px;">🌐 Step 2: IP Process</h4>
+                                    <p style="margin-bottom: 10px;">Setup Indian IP from iproyal.com residential proxy</p>
+                                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'ip', 'new', 30)" style="background: #dc3545;" ${!dolphinCompleted || ipCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                            🛒 Purchase New IP (30 min)
+                                        </button>
+                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'ip', 'existing', 10)" style="background: #28a745;" ${!dolphinCompleted || ipCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                            📋 Use Existing IP (10 min)
+                                        </button>
+                                    </div>
+                                    <div id="ip-timer-${index}" style="display: none;">
+                                        <div style="background: #d4edda; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                <span>⏱️ Time Remaining: <strong id="ip-time-${index}">--:--</strong></span>
+                                                <button class="message-btn" onclick="completeSetupStep(${index}, 'ip')" style="background: #28a745;">
+                                                    ✅ Complete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="ip-status-${index}" style="margin-top: 10px;">${ipCompleted ? '<span style="color: #28a745;">✅ Completed</span>' : ''}</div>
+                                </div>
+                                
+                                <!-- Step 3: Gmail Process -->
+                                <div id="gmail-container-${index}" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #ff9800;">
+                                    ${!ipCompleted ? '<div class="lock-indicator" style="background: #ffc107; color: #856404; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem;">🔒 Complete previous step first</div>' : ''}
+                                    <h4 style="color: #ff9800; margin-bottom: 10px;">📧 Step 3: Gmail Process</h4>
+                                    <p style="margin-bottom: 10px;">Setup Gmail account for Fiverr registration</p>
+                                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'gmail', 'new', 30)" style="background: #ff9800;" ${!ipCompleted || gmailCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                            🆕 Create New Gmail (30 min)
+                                        </button>
+                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'gmail', 'existing', 10)" style="background: #28a745;" ${!ipCompleted || gmailCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                            👤 Use Existing Gmail (10 min)
+                                        </button>
+                                    </div>
+                                    <div id="gmail-timer-${index}" style="display: none;">
+                                        <div style="background: #fff3e0; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                <span>⏱️ Time Remaining: <strong id="gmail-time-${index}">--:--</strong></span>
+                                                <button class="message-btn" onclick="completeSetupStep(${index}, 'gmail')" style="background: #28a745;">
+                                                    ✅ Complete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="gmail-status-${index}" style="margin-top: 10px;">${gmailCompleted ? '<span style="color: #28a745;">✅ Completed</span>' : ''}</div>
+                                </div>
+                                
+                                <!-- Step 4: Fiverr Account Process -->
+                                <div id="fiverr-container-${index}" style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 5px solid #6f42c1;">
+                                    ${!gmailCompleted ? '<div class="lock-indicator" style="background: #ffc107; color: #856404; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem;">🔒 Complete previous step first</div>' : ''}
+                                    <h4 style="color: #6f42c1; margin-bottom: 10px;">🎯 Step 4: Fiverr Account Process</h4>
+                                    <p style="margin-bottom: 10px;">Complete Fiverr registration using the Gmail account</p>
+                                    <button class="message-btn" onclick="startSetupTimer(${index}, 'fiverr', 'new', 15)" style="background: #6f42c1;" ${!gmailCompleted || fiverrCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                        🚀 Start Fiverr Registration (15 min)
+                                    </button>
+                                    <div id="fiverr-timer-${index}" style="display: none;">
+                                        <div style="background: #f3e5f5; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                <span>⏱️ Time Remaining: <strong id="fiverr-time-${index}">--:--</strong></span>
+                                                <button class="message-btn" onclick="completeSetupStep(${index}, 'fiverr')" style="background: #28a745;">
+                                                    ✅ Complete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="fiverr-status-${index}" style="margin-top: 10px;">${fiverrCompleted ? '<span style="color: #28a745;">✅ Completed</span>' : ''}</div>
+                                </div>
+                                
+                                <!-- Overall Progress -->
+                                <div style="background: #e1f5fe; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center;">
+                                    <h4 style="color: #0277bd; margin-bottom: 10px;">📊 Setup Progress</h4>
+                                    <div id="setup-progress-${index}" style="font-size: 1.1rem; font-weight: bold;">
+                                        Not Started
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+                        
+                        <!-- KEYWORDS TO USE (SECOND) -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <h4 style="color: #388e3c; margin-bottom: 10px;">🎯 KEYWORDS TO USE:</h4>
+                            <div style="background: #f1f8e9; padding: 15px; border-radius: 5px; font-size: 1.1rem;">
+                                <strong>Google Maps • Google My Business SEO • Google Map Citation • Google Map SEO • SEO • Local SEO</strong>
+                            </div>
+                        </div>
+                        
+                        <!-- MESSAGING PROCESS (THIRD) -->
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <h4 style="color: #f57c00; margin-bottom: 10px;">📝 MESSAGING PROCESS:</h4>
+                            <ul style="margin-left: 20px; line-height: 1.8; font-size: 1rem;">
+                                <li><strong>First Set:</strong> Search keyword → Message 3 gigs (include 1 self-gig)</li>
+                                <li><strong>Second Set:</strong> Different keyword → Message 2 new gigs (no self-gig)</li>
+                                <li><strong>Total:</strong> 5 messages sent, expect 2 replies minimum</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- MESSAGE TEMPLATES (FOURTH) -->
+                        <details style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <summary style="cursor: pointer; font-weight: bold; color: #1976d2; font-size: 1.2rem; margin-bottom: 15px;">
+                                📄 MESSAGE TEMPLATES (CLICK TO EXPAND)
+                            </summary>
+                            
+                            <div style="margin-top: 15px;">
+                                <h5 style="color: #2196f3; margin-bottom: 15px;">SELLER TEMPLATES:</h5>
+                                
+                                <div style="margin: 15px 0; padding: 15px; background: #e3f2fd; border-left: 5px solid #2196f3; border-radius: 5px;">
+                                    <strong>Template 1:</strong><br>
+                                    <em>"Hi, I came across your gig while searching for Local SEO services. Can you tell me how your strategy improves Google Maps rankings and if you provide monthly reports?"</em>
+                                </div>
+                                
+                                <div style="margin: 15px 0; padding: 15px; background: #e3f2fd; border-left: 5px solid #2196f3; border-radius: 5px;">
+                                    <strong>Template 2:</strong><br>
+                                    <em>"Hello, I'm interested in your SEO gig. Could you share more details on how many backlinks and Google Map citations you include in your package?"</em>
+                                </div>
+                                
+                                <div style="margin: 15px 0; padding: 15px; background: #e3f2fd; border-left: 5px solid #2196f3; border-radius: 5px;">
+                                    <strong>Template 3:</strong><br>
+                                    <em>"Hey, I'm looking to boost my Google My Business profile visibility. Do you also optimize categories and handle technical SEO issues along with citations?"</em>
+                                </div>
+                                
+                                <h5 style="color: #4caf50; margin: 25px 0 15px 0;">SELF-GIG MESSAGE:</h5>
+                                <div style="margin: 15px 0; padding: 15px; background: #e8f5e8; border-left: 5px solid #4caf50; border-radius: 5px;">
+                                    <em>"Hi, I need help with improving my business rankings on Google Maps and Local SEO. Can you explain your process and expected results?"</em>
+                                </div>
+                                
+                                <h5 style="color: #ff9800; margin: 25px 0 15px 0;">SELF-REPLY TEMPLATE:</h5>
+                                <div style="margin: 15px 0; padding: 15px; background: #fff3e0; border-left: 5px solid #ff9800; border-radius: 5px;">
+                                    <em>"Hello! Thank you for reaching out. I provide a complete Local SEO solution that includes Google Map citations, category optimization, and technical fixes to boost your Google My Business ranking. I'll also share detailed reports so you can track progress. Please share your business link, and I'll run a quick analysis for you."</em>
+                                </div>
+                            </div>
+                        </details>
+                    `;
+                    
+                    details.appendChild(workflowDiv);
+                    details.appendChild(createMessageSection(task, index));
+                    
+                    // Initialize step states after DOM is ready
+                    setTimeout(() => {
+                        checkAndDisableSteps(index);
+                        updateSetupProgress(index);
+                    }, 100);
+                } else if (task.id === 'messages_sent') {
+                    details.appendChild(createMessageSection(task, index));
+                }
+                
+                taskDiv.appendChild(details);
+                container.appendChild(taskDiv);
+            });
+        }
+
+        // Create refresh section
+        function createRefreshSection(task, taskIndex) {
+            const section = document.createElement('div');
+            section.className = 'refresh-section';
+            
+            const status = document.createElement('div');
+            status.className = 'refresh-status ' + (task.completed ? 'active' : 'inactive');
+            
+            if (task.completed) {
+                const activatedTime = task.activatedAt ? new Date(task.activatedAt).toLocaleString() : 'Just now';
+                status.innerHTML = `
+                    ✅ <strong>Refresh tool is ACTIVE and being monitored</strong><br>
+                    <small>🕐 Activated: ${activatedTime}</small><br>
+                    <small>📢 30-minute notifications are running (10 AM - 7 PM)</small>
+                `;
+            } else {
+                status.innerHTML = `
+                    ⚠️ <strong>Refresh tool is NOT active</strong><br>
+                    <small>👆 Click the checkbox above to start 30-minute monitoring</small>
+                `;
+            }
+            
+            if (missedChecks > 0) {
+                const missedDiv = document.createElement('div');
+                missedDiv.style.background = '#dc3545';
+                missedDiv.style.color = 'white';
+                missedDiv.style.padding = '8px';
+                missedDiv.style.borderRadius = '5px';
+                missedDiv.style.marginTop = '10px';
+                missedDiv.style.fontWeight = 'bold';
+                missedDiv.innerHTML = `🚨 MISSED CONFIRMATIONS: ${missedChecks}`;
+                status.appendChild(missedDiv);
+            }
+            
+            section.appendChild(status);
+            return section;
+        }
+
+        // Create VPN section
+        function createVpnSection(task, taskIndex) {
+            const section = document.createElement('div');
+            section.className = 'vpn-section';
+            
+            const visits = task.visits || [];
+            const maxVisits = task.maxVisits || 8;
+            
+            const header = document.createElement('div');
+            header.innerHTML = `
+                <strong>🌍 VPN Visits Progress: ${visits.length}/${maxVisits}</strong><br>
+                <small>⏱️ 45-minute timer between each visit</small>
+            `;
+            header.style.marginBottom = '15px';
+            header.style.textAlign = 'center';
+            header.style.background = '#e3f2fd';
+            header.style.padding = '10px';
+            header.style.borderRadius = '8px';
+            section.appendChild(header);
+            
+            visits.forEach((visit, visitIndex) => {
+                const visitDiv = document.createElement('div');
+                visitDiv.className = 'vpn-item';
+                
+                const statusIcon = visit.success ? '✅' : '❌';
+                const statusText = visit.success ? 'SUCCESS' : 'FAILED';
+                const statusColor = visit.success ? '#28a745' : '#dc3545';
+                
+                visitDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <strong>🌐 Visit ${visitIndex + 1}</strong>
+                        <span style="background: ${statusColor}; color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">
+                            ${statusIcon} ${statusText}
+                        </span>
+                    </div>
+                    <div style="font-size: 0.9rem; line-height: 1.4;">
+                        <strong>🔍 Keyword:</strong> ${visit.keyword}<br>
+                        <strong>🏳️ Country:</strong> ${visit.country}<br>
+                        <strong>🕐 Time:</strong> ${new Date(visit.timestamp).toLocaleString()}
+                    </div>
+                    <div style="margin-top: 8px;">
+                        <button class="message-btn delete" onclick="deleteVpnVisit(${taskIndex}, ${visitIndex})" type="button">🗑️ Delete</button>
+                    </div>
+                `;
+                section.appendChild(visitDiv);
+            });
+            
+            const lastVisit = visits[visits.length - 1];
+            if (lastVisit && visits.length < maxVisits) {
+                const timeSinceLastVisit = Date.now() - new Date(lastVisit.timestamp).getTime();
+                const timeRemaining = (45 * 60 * 1000) - timeSinceLastVisit;
+                
+                if (timeRemaining > 0) {
+                    const minutes = Math.ceil(timeRemaining / 1000 / 60);
+                    const timerDiv = document.createElement('div');
+                    timerDiv.className = 'vpn-timer';
+                    timerDiv.innerHTML = `
+                        ⏳ <strong>TIMER ACTIVE</strong><br>
+                        Next VPN visit available in: <strong>${minutes} minutes</strong><br>
+                        <small>Visit #${visits.length + 1} will be ready soon...</small>
+                    `;
+                    section.appendChild(timerDiv);
+                    
+                    setTimeout(() => {
+                        if (currentDay) loadDayTasks(currentDay);
+                    }, 60000);
+                }
+            }
+            
+            if (visits.length < maxVisits) {
+                const canAddNext = visits.length === 0 || 
+                    (Date.now() - new Date(lastVisit.timestamp).getTime()) >= (45 * 60 * 1000);
+                
+                const addBtn = document.createElement('button');
+                addBtn.className = 'message-btn';
+                addBtn.style.width = '100%';
+                addBtn.style.padding = '12px';
+                addBtn.style.fontSize = '1rem';
+                addBtn.style.marginTop = '10px';
+                
+                if (canAddNext) {
+                    addBtn.textContent = `🚀 Add VPN Visit #${visits.length + 1}`;
+                    addBtn.style.background = '#28a745';
+                } else {
+                    addBtn.textContent = `⏳ Waiting for 45-minute timer...`;
+                    addBtn.style.background = '#6c757d';
+                }
+                
+                addBtn.disabled = !canAddNext;
+                addBtn.onclick = () => {
+                    if (canAddNext) {
+                        addVpnVisit(taskIndex);
+                    }
+                };
+                section.appendChild(addBtn);
+            }
+            
+            return section;
+        }
+
+        // Create message section
+        function createMessageSection(task, taskIndex) {
+            const section = document.createElement('div');
+            section.className = 'message-section';
+            
+            const messages = task.messages || [];
+            const requiredCount = task.type === 'messages_received' ? 2 : 3;
+            
+            const header = document.createElement('div');
+            header.innerHTML = `<strong>Messages: ${messages.length}/${requiredCount}</strong>`;
+            header.style.marginBottom = '10px';
+            section.appendChild(header);
+            
+            messages.forEach((msg, msgIndex) => {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message-item';
+                
+                if (task.type === 'messages_received') {
+                    let warningClass = '';
+                    let warningText = '';
+                    
+                    if (msg.replyTime && msg.messageTime) {
+                        const timeDiff = new Date(msg.replyTime) - new Date(msg.messageTime);
+                        const minutesDiff = timeDiff / (1000 * 60);
+                        
+                        if (minutesDiff > 60) {
+                            warningClass = 'late-reply';
+                            warningText = '<div class="late-indicator">🚨 LATE REPLY (>1 hour)</div>';
+                        } else if (minutesDiff > 30) {
+                            warningClass = 'warning';
+                            warningText = '<div class="warning-indicator">⚠️ WARNING: Reply took >30 minutes</div>';
+                        }
+                    }
+                    
+                    if (warningClass) {
+                        msgDiv.classList.add(warningClass);
+                    }
+                    msgDiv.innerHTML = `
+                        <strong>Message ${msgIndex + 1}:</strong><br>
+                        Received: ${msg.messageTime ? new Date(msg.messageTime).toLocaleString() : 'Not set'}<br>
+                        Replied: ${msg.replyTime ? new Date(msg.replyTime).toLocaleString() : 'Not replied yet'}
+                        ${warningText}
+                        <div style="margin-top: 8px;">
+                            <button class="message-btn" onclick="editMessage(${taskIndex}, ${msgIndex})" type="button">Edit</button>
+                            <button class="message-btn delete" onclick="deleteMessage(${taskIndex}, ${msgIndex})" type="button">🗑️ Delete</button>
+                        </div>
+                    `;
+                } else {
+                    msgDiv.innerHTML = `
+                        <strong>Account ${msgIndex + 1}:</strong><br>
+                        Year: ${msg.accountYear || 'Not set'}<br>
+                        Level: ${msg.level || 'Not set'}<br>
+                        Niche: ${msg.gigNiche || 'Not set'}<br>
+                        Sent: ${msg.sentTime ? new Date(msg.sentTime).toLocaleString() : 'Not set'}<br>
+                        Reply: ${msg.replyReceived ? new Date(msg.replyReceived).toLocaleString() : 'No reply yet'}
+                        <div style="margin-top: 8px;">
+                            <button class="message-btn" onclick="editSentMessage(${taskIndex}, ${msgIndex})" type="button">Edit</button>
+                            <button class="message-btn delete" onclick="deleteMessage(${taskIndex}, ${msgIndex})" type="button">🗑️ Delete</button>
+                        </div>
+                    `;
+                }
+                
+                section.appendChild(msgDiv);
+            });
+            
+            if (messages.length < requiredCount) {
+                const addBtn = document.createElement('button');
+                addBtn.className = 'message-btn';
+                addBtn.textContent = task.type === 'messages_received' ? 'Add Received Message' : 'Add Sent Message';
+                addBtn.onclick = () => {
+                    if (task.type === 'messages_received') {
+                        addMessage(taskIndex);
+                    } else {
+                        addSentMessage(taskIndex);
+                    }
+                };
+                section.appendChild(addBtn);
+            }
+            
+            return section;
+        }
+
+        // Toggle task completion
+        function toggleTask(taskIndex) {
+            if (currentDay && dayData[currentDay] && dayData[currentDay].tasks) {
+                const task = dayData[currentDay].tasks[taskIndex];
+                task.completed = !task.completed;
+                
+                if (task.id === 'refresher' && task.completed) {
+                    console.log('Starting refresh notifications...');
+                    startRefreshNotifications();
+                    missedChecks = 0;
+                    localStorage.setItem('missedRefreshChecks', '0');
+                    task.activatedAt = new Date().toISOString();
+                }
+                
+                localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+                loadDayTasks(currentDay);
+                updateStatsDelay();
+            }
+        }
+
+        // VPN visit functions
+        function addVpnVisit(taskIndex) {
+            currentTaskIndex = taskIndex;
+            document.getElementById('vpnKeyword').value = '';
+            document.getElementById('vpnCountry').value = '';
+            document.getElementById('vpnSuccess').value = '';
+            document.getElementById('vpnModal').style.display = 'block';
+        }
+
+        function saveVpnData() {
+            const keyword = document.getElementById('vpnKeyword').value.trim();
+            const country = document.getElementById('vpnCountry').value;
+            const success = document.getElementById('vpnSuccess').value;
+            
+            if (keyword && country && success !== '' && currentTaskIndex !== null) {
+                if (!dayData[currentDay].tasks[currentTaskIndex].visits) {
+                    dayData[currentDay].tasks[currentTaskIndex].visits = [];
+                }
+                
+                dayData[currentDay].tasks[currentTaskIndex].visits.push({
+                    keyword: keyword,
+                    country: country,
+                    success: success === 'true',
+                    timestamp: new Date().toISOString()
+                });
+                
+                localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+                loadDayTasks(currentDay);
+                closeVpnModal();
+            } else {
+                alert('Please fill in all fields (Keyword, Country, and Result)');
+            }
+        }
+
+        function deleteVpnVisit(taskIndex, visitIndex) {
+            if (confirm('Are you sure you want to delete this VPN visit?')) {
+                if (dayData[currentDay] && dayData[currentDay].tasks && dayData[currentDay].tasks[taskIndex]) {
+                    dayData[currentDay].tasks[taskIndex].visits.splice(visitIndex, 1);
+                    localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+                    loadDayTasks(currentDay);
+                }
+            }
+        }
+
+        function closeVpnModal() {
+            document.getElementById('vpnModal').style.display = 'none';
+            currentTaskIndex = null;
+        }
+
+        function openVpnFromNotification() {
+            const today = new Date().getDate();
+            if (dayData[today] && dayData[today].tasks) {
+                const vpnTaskIndex = dayData[today].tasks.findIndex(task => task.id === 'vpn_visits');
+                if (vpnTaskIndex !== -1) {
+                    currentDay = today;
+                    currentTaskIndex = vpnTaskIndex;
+                    addVpnVisit(vpnTaskIndex);
+                    hideVpnNotification();
+                } else {
+                    alert('VPN task not found for today. Please open a day first.');
+                    hideVpnNotification();
+                }
+            } else {
+                alert('Please open a day first to add VPN visits');
+                hideVpnNotification();
+            }
+        }
+
+        function hideVpnNotification() {
+            console.log('Hiding VPN notification');
+            document.getElementById('vpnNotification').style.display = 'none';
+            
+            if (vpnExecutionTimer) {
+                clearTimeout(vpnExecutionTimer);
+                vpnExecutionTimer = null;
+            }
+            if (vpnCountdownInterval) {
+                clearInterval(vpnCountdownInterval);
+                vpnCountdownInterval = null;
+            }
+        }
+
+        // Message handling functions
+        function addMessage(taskIndex) {
+            currentTaskIndex = taskIndex;
+            currentMessageIndex = null;
+            messageModalType = 'received';
+            
+            document.getElementById('messageModalTitle').textContent = 'Add Received Message';
+            document.getElementById('receivedMessageForm').style.display = 'block';
+            document.getElementById('sentMessageForm').style.display = 'none';
+            
+            document.getElementById('messageTime').value = '';
+            document.getElementById('replyTime').value = '';
+            
+            document.getElementById('messageModal').style.display = 'block';
+        }
+
+        function editMessage(taskIndex, messageIndex) {
+            currentTaskIndex = taskIndex;
+            currentMessageIndex = messageIndex;
+            messageModalType = 'received';
+            
+            const message = dayData[currentDay].tasks[taskIndex].messages[messageIndex];
+            
+            document.getElementById('messageModalTitle').textContent = 'Edit Received Message';
+            document.getElementById('receivedMessageForm').style.display = 'block';
+            document.getElementById('sentMessageForm').style.display = 'none';
+            
+            if (message.messageTime) {
+                document.getElementById('messageTime').value = new Date(message.messageTime).toISOString().slice(0, -1);
+            }
+            if (message.replyTime) {
+                document.getElementById('replyTime').value = new Date(message.replyTime).toISOString().slice(0, -1);
+            }
+            
+            document.getElementById('messageModal').style.display = 'block';
+        }
+
+        function addSentMessage(taskIndex) {
+            currentTaskIndex = taskIndex;
+            currentMessageIndex = null;
+            messageModalType = 'sent';
+            
+            document.getElementById('messageModalTitle').textContent = 'Add Sent Message';
+            document.getElementById('receivedMessageForm').style.display = 'none';
+            document.getElementById('sentMessageForm').style.display = 'block';
+            
+            document.getElementById('accountYear').value = '';
+            document.getElementById('accountLevel').value = '';
+            document.getElementById('gigNiche').value = '';
+            document.getElementById('sentTime').value = '';
+            document.getElementById('replyReceived').value = '';
+            
+            document.getElementById('messageModal').style.display = 'block';
+        }
+
+        function editSentMessage(taskIndex, messageIndex) {
+            currentTaskIndex = taskIndex;
+            currentMessageIndex = messageIndex;
+            messageModalType = 'sent';
+            
+            const message = dayData[currentDay].tasks[taskIndex].messages[messageIndex];
+            
+            document.getElementById('messageModalTitle').textContent = 'Edit Sent Message';
+            document.getElementById('receivedMessageForm').style.display = 'none';
+            document.getElementById('sentMessageForm').style.display = 'block';
+            
+            document.getElementById('accountYear').value = message.accountYear || '';
+            document.getElementById('accountLevel').value = message.level || '';
+            document.getElementById('gigNiche').value = message.gigNiche || '';
+            if (message.sentTime) {
+                document.getElementById('sentTime').value = new Date(message.sentTime).toISOString().slice(0, -1);
+            }
+            if (message.replyReceived) {
+                document.getElementById('replyReceived').value = new Date(message.replyReceived).toISOString().slice(0, -1);
+            }
+            
+            document.getElementById('messageModal').style.display = 'block';
+        }
+
+        function deleteMessage(taskIndex, messageIndex) {
+            if (confirm('Are you sure you want to delete this message?')) {
+                if (dayData[currentDay] && dayData[currentDay].tasks && dayData[currentDay].tasks[taskIndex]) {
+                    if (dayData[currentDay].tasks[taskIndex].messages) {
+                        dayData[currentDay].tasks[taskIndex].messages.splice(messageIndex, 1);
+                        localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+                        loadDayTasks(currentDay);
+                    }
+                }
+            }
+        }
+
+        function saveMessageData() {
+            if (currentDay && currentTaskIndex !== null) {
+                if (!dayData[currentDay].tasks[currentTaskIndex].messages) {
+                    dayData[currentDay].tasks[currentTaskIndex].messages = [];
+                }
+                
+                let messageData = {};
+                
+                if (messageModalType === 'received') {
+                    const messageTime = document.getElementById('messageTime').value;
+                    const replyTime = document.getElementById('replyTime').value;
+                    
+                    messageData = {
+                        messageTime: messageTime ? new Date(messageTime).toISOString() : null,
+                        replyTime: replyTime ? new Date(replyTime).toISOString() : null
+                    };
+                } else if (messageModalType === 'sent') {
+                    messageData = {
+                        accountYear: document.getElementById('accountYear').value,
+                        level: document.getElementById('accountLevel').value,
+                        gigNiche: document.getElementById('gigNiche').value,
+                        sentTime: document.getElementById('sentTime').value ? new Date(document.getElementById('sentTime').value).toISOString() : null,
+                        replyReceived: document.getElementById('replyReceived').value ? new Date(document.getElementById('replyReceived').value).toISOString() : null
+                    };
+                }
+                
+                if (currentMessageIndex !== null) {
+                    dayData[currentDay].tasks[currentTaskIndex].messages[currentMessageIndex] = messageData;
+                } else {
+                    dayData[currentDay].tasks[currentTaskIndex].messages.push(messageData);
+                }
+                
+                localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+                loadDayTasks(currentDay);
+                closeMessageModal();
+            }
+        }
+
+        function closeMessageModal() {
+            document.getElementById('messageModal').style.display = 'none';
+            currentTaskIndex = null;
+            currentMessageIndex = null;
+            messageModalType = null;
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('dayModal').style.display = 'none';
+            currentDay = null;
+        }
+
+        // Save day data
+        function saveDayData() {
+            if (currentDay) {
+                dayData[currentDay].note = document.getElementById('dayNote').value;
+                dayData[currentDay].date = new Date().toISOString();
+                localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+                generateDaysGrid();
+                updateStats();
+                closeModal();
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            let completedCount = 0;
+            for (let i = 1; i <= 60; i++) {
+                if (dayData[i] && dayData[i].tasks) {
+                    const tasks = dayData[i].tasks;
+                    const allCompleted = tasks.length > 0 && tasks.every(task => task.completed);
+                    if (allCompleted) completedCount++;
+                }
+            }
+
+            const remainingCount = 60 - completedCount;
+            const progressPercent = Math.round((completedCount / 60) * 100);
+
+            document.getElementById('completedDays').textContent = completedCount;
+            document.getElementById('remainingDays').textContent = remainingCount;
+            document.getElementById('progressPercent').textContent = progressPercent + '%';
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+        }
+
+        function updateStatsDelay() {
+            setTimeout(() => {
+                generateDaysGrid();
+                updateStats();
+            }, 100);
+        }
+
+        // Export progress
+        function exportProgress() {
+            const exportData = {
+                totalDays: 60,
+                exportDate: new Date().toISOString(),
+                missedRefreshChecks: missedChecks,
+                data: dayData
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = '60-day-tracker-progress.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Force reset function
+        function forceReset() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                console.log('Force resetting all data...');
+                
+                try {
+                    // Clear all global variables
+                    dayData = {};
+                    missedChecks = 0;
+                    currentDay = null;
+                    currentTaskIndex = null;
+                    currentMessageIndex = null;
+                    messageModalType = null;
+                    
+                    // Clear all timers
+                    if (refreshNotificationTimer) clearTimeout(refreshNotificationTimer);
+                    if (notificationTimeout) clearTimeout(notificationTimeout);
+                    if (countdownInterval) clearInterval(countdownInterval);
+                    if (vpnReminderTimer) clearTimeout(vpnReminderTimer);
+                    if (vpnExecutionTimer) clearTimeout(vpnExecutionTimer);
+                    if (vpnCountdownInterval) clearInterval(vpnCountdownInterval);
+                    
+                    // Clear setup timers
+                    Object.keys(setupTimers).forEach(key => {
+                        if (setupTimers[key]) clearTimeout(setupTimers[key]);
+                    });
+                    Object.keys(setupIntervals).forEach(key => {
+                        if (setupIntervals[key]) clearInterval(setupIntervals[key]);
+                    });
+                    
+                    // Reset timer variables
+                    refreshNotificationTimer = null;
+                    notificationTimeout = null;
+                    countdownInterval = null;
+                    vpnReminderTimer = null;
+                    vpnExecutionTimer = null;
+                    vpnCountdownInterval = null;
+                    setupTimers = {};
+                    setupIntervals = {};
+                    
+                    // Clear localStorage
+                    localStorage.removeItem('60dayTracker');
+                    localStorage.removeItem('missedRefreshChecks');
+                    
+                    // Hide all notifications
+                    document.getElementById('refreshNotification').style.display = 'none';
+                    document.getElementById('vpnNotification').style.display = 'none';
+                    
+                    // Close any open modals
+                    document.getElementById('dayModal').style.display = 'none';
+                    document.getElementById('messageModal').style.display = 'none';
+                    document.getElementById('vpnModal').style.display = 'none';
+                    
+                    // Regenerate everything
+                    generateDaysGrid();
+                    updateStats();
+                    
+                    console.log('Force reset completed successfully');
+                    alert('✅ All data has been reset successfully!\n\nClick any day to start tracking your progress.');
+                    
+                } catch (error) {
+                    console.error('Error during reset:', error);
+                    alert('Reset completed with some warnings. Check console for details.');
+                }
+            }
+        }
+
+        // Setup timer functions
+        function startSetupTimer(taskIndex, step, type, duration) {
+            const timerKey = `${step}-${taskIndex}`;
+            
+            // Clear existing timer if any
+            if (setupTimers[timerKey]) {
+                clearTimeout(setupTimers[timerKey]);
+            }
+            if (setupIntervals[timerKey]) {
+                clearInterval(setupIntervals[timerKey]);
+            }
+            
+            // Show timer div
+            const timerDiv = document.getElementById(`${step}-timer-${taskIndex}`);
+            const timeDisplay = document.getElementById(`${step}-time-${taskIndex}`);
+            const statusDiv = document.getElementById(`${step}-status-${taskIndex}`);
+            
+            if (timerDiv) {
+                timerDiv.style.display = 'block';
+                statusDiv.innerHTML = `<span style="color: #007bff;">⏳ ${type === 'new' ? 'Creating new' : 'Using existing'} - Timer started</span>`;
+            }
+            
+            // Disable all buttons for this step
+            disableStepButtons(taskIndex, step, true);
+            
+            // Disable next steps
+            disableNextSteps(taskIndex, step, true);
+            
+            let timeRemaining = duration * 60; // Convert minutes to seconds
+            
+            function updateDisplay() {
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                if (timeDisplay) {
+                    timeDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                }
+                
+                timeRemaining--;
+                
+                if (timeRemaining < 0) {
+                    clearInterval(setupIntervals[timerKey]);
+                    if (statusDiv) {
+                        statusDiv.innerHTML = `<span style="color: #dc3545;">⏰ Time's up! Please complete this step.</span>`;
+                    }
+                }
+            }
+            
+            updateDisplay();
+            setupIntervals[timerKey] = setInterval(updateDisplay, 1000);
+            
+            // Store timer data in task if needed
+            if (dayData[currentDay] && dayData[currentDay].tasks[taskIndex]) {
+                if (!dayData[currentDay].tasks[taskIndex].setupProgress) {
+                    dayData[currentDay].tasks[taskIndex].setupProgress = {};
+                }
+                dayData[currentDay].tasks[taskIndex].setupProgress[step] = {
+                    started: new Date().toISOString(),
+                    type: type,
+                    duration: duration,
+                    inProgress: true
+                };
+                localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+            }
+            
+            updateSetupProgress(taskIndex);
+        }
+        
+        function completeSetupStep(taskIndex, step) {
+            const timerKey = `${step}-${taskIndex}`;
+            
+            // Clear timers
+            if (setupTimers[timerKey]) {
+                clearTimeout(setupTimers[timerKey]);
+            }
+            if (setupIntervals[timerKey]) {
+                clearInterval(setupIntervals[timerKey]);
+            }
+            
+            // Hide timer and update status
+            const timerDiv = document.getElementById(`${step}-timer-${taskIndex}`);
+            const statusDiv = document.getElementById(`${step}-status-${taskIndex}`);
+            
+            if (timerDiv) {
+                timerDiv.style.display = 'none';
+            }
+            
+            if (statusDiv) {
+                statusDiv.innerHTML = `<span style="color: #28a745;">✅ Completed at ${new Date().toLocaleTimeString()}</span>`;
+            }
+            
+            // Re-enable buttons for this step
+            disableStepButtons(taskIndex, step, false);
+            
+            // Enable next step
+            enableNextStep(taskIndex, step);
+            
+            // Store completion in task data
+            if (dayData[currentDay] && dayData[currentDay].tasks[taskIndex]) {
+                if (!dayData[currentDay].tasks[taskIndex].setupProgress) {
+                    dayData[currentDay].tasks[taskIndex].setupProgress = {};
+                }
+                dayData[currentDay].tasks[taskIndex].setupProgress[step] = {
+                    ...dayData[currentDay].tasks[taskIndex].setupProgress[step],
+                    completed: new Date().toISOString(),
+                    inProgress: false
+                };
+                localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+            }
+            
+            updateSetupProgress(taskIndex);
+        }
+        
+        function disableStepButtons(taskIndex, step, disable) {
+            const stepContainer = document.getElementById(`${step}-container-${taskIndex}`);
+            if (stepContainer) {
+                const buttons = stepContainer.querySelectorAll('button');
+                buttons.forEach(button => {
+                    if (!button.textContent.includes('Complete')) {
+                        button.disabled = disable;
+                        button.style.opacity = disable ? '0.5' : '1';
+                        button.style.cursor = disable ? 'not-allowed' : 'pointer';
+                    }
+                });
+            }
+        }
+        
+        function disableNextSteps(taskIndex, currentStep, disable) {
+            const steps = ['dolphin', 'ip', 'gmail', 'fiverr'];
+            const currentIndex = steps.indexOf(currentStep);
+            
+            for (let i = currentIndex + 1; i < steps.length; i++) {
+                const stepContainer = document.getElementById(`${steps[i]}-container-${taskIndex}`);
+                if (stepContainer) {
+                    const buttons = stepContainer.querySelectorAll('button');
+                    buttons.forEach(button => {
+                        button.disabled = disable;
+                        button.style.opacity = disable ? '0.5' : '1';
+                        button.style.cursor = disable ? 'not-allowed' : 'pointer';
+                    });
+                    
+                    // Add visual indicator
+                    if (disable) {
+                        if (!stepContainer.querySelector('.lock-indicator')) {
+                            const lockDiv = document.createElement('div');
+                            lockDiv.className = 'lock-indicator';
+                            lockDiv.style.cssText = 'background: #ffc107; color: #856404; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem;';
+                            lockDiv.innerHTML = '🔒 Complete previous step first';
+                            stepContainer.insertBefore(lockDiv, stepContainer.firstChild);
+                        }
+                    } else {
+                        const lockDiv = stepContainer.querySelector('.lock-indicator');
+                        if (lockDiv) {
+                            lockDiv.remove();
+                        }
+                    }
+                }
+            }
+        }
+        
+        function enableNextStep(taskIndex, completedStep) {
+            const steps = ['dolphin', 'ip', 'gmail', 'fiverr'];
+            const currentIndex = steps.indexOf(completedStep);
+            
+            if (currentIndex < steps.length - 1) {
+                const nextStep = steps[currentIndex + 1];
+                const stepContainer = document.getElementById(`${nextStep}-container-${taskIndex}`);
+                
+                if (stepContainer) {
+                    // Check if previous steps are completed
+                    let canEnable = true;
+                    for (let i = 0; i <= currentIndex; i++) {
+                        if (!isStepCompleted(taskIndex, steps[i])) {
+                            canEnable = false;
+                            break;
+                        }
+                    }
+                    
+                    if (canEnable) {
+                        const buttons = stepContainer.querySelectorAll('button');
+                        buttons.forEach(button => {
+                            button.disabled = false;
+                            button.style.opacity = '1';
+                            button.style.cursor = 'pointer';
+                        });
+                        
+                        // Remove lock indicator
+                        const lockDiv = stepContainer.querySelector('.lock-indicator');
+                        if (lockDiv) {
+                            lockDiv.remove();
+                        }
+                        
+                        // Add ready indicator
+                        if (!stepContainer.querySelector('.ready-indicator')) {
+                            const readyDiv = document.createElement('div');
+                            readyDiv.className = 'ready-indicator';
+                            readyDiv.style.cssText = 'background: #d4edda; color: #155724; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem; animation: pulse 2s;';
+                            readyDiv.innerHTML = '✅ Step unlocked! You can proceed.';
+                            stepContainer.insertBefore(readyDiv, stepContainer.firstChild);
+                            
+                            // Remove ready indicator after 5 seconds
+                            setTimeout(() => {
+                                const indicator = stepContainer.querySelector('.ready-indicator');
+                                if (indicator) indicator.remove();
+                            }, 5000);
+                        }
+                    }
+                }
+            }
+        }
+        
+        function isStepCompleted(taskIndex, step) {
+            if (dayData[currentDay] && dayData[currentDay].tasks[taskIndex]) {
+                const progress = dayData[currentDay].tasks[taskIndex].setupProgress;
+                return progress && progress[step] && progress[step].completed;
+            }
+            return false;
+        }
+        
+        function checkAndDisableSteps(taskIndex) {
+            const steps = ['dolphin', 'ip', 'gmail', 'fiverr'];
+            let foundIncomplete = false;
+            
+            for (let i = 0; i < steps.length; i++) {
+                const step = steps[i];
+                const isCompleted = isStepCompleted(taskIndex, step);
+                const isInProgress = isStepInProgress(taskIndex, step);
+                
+                if (!isCompleted && !foundIncomplete) {
+                    // This is the first incomplete step, enable it if not in progress
+                    if (!isInProgress) {
+                        const stepContainer = document.getElementById(`${step}-container-${taskIndex}`);
+                        if (stepContainer) {
+                            const buttons = stepContainer.querySelectorAll('button');
+                            buttons.forEach(button => {
+                                button.disabled = false;
+                                button.style.opacity = '1';
+                                button.style.cursor = 'pointer';
+                            });
+                        }
+                    }
+                    foundIncomplete = true;
+                } else if (!isCompleted && foundIncomplete) {
+                    // Disable all subsequent incomplete steps
+                    disableStepButtons(taskIndex, step, true);
+                    const stepContainer = document.getElementById(`${step}-container-${taskIndex}`);
+                    if (stepContainer && !stepContainer.querySelector('.lock-indicator')) {
+                        const lockDiv = document.createElement('div');
+                        lockDiv.className = 'lock-indicator';
+                        lockDiv.style.cssText = 'background: #ffc107; color: #856404; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem;';
+                        lockDiv.innerHTML = '🔒 Complete previous step first';
+                        stepContainer.insertBefore(lockDiv, stepContainer.firstChild);
+                    }
+                }
+            }
+        }
+        
+        function isStepInProgress(taskIndex, step) {
+            if (dayData[currentDay] && dayData[currentDay].tasks[taskIndex]) {
+                const progress = dayData[currentDay].tasks[taskIndex].setupProgress;
+                return progress && progress[step] && progress[step].inProgress;
+            }
+            return false;
+        }
+        
+        function updateSetupProgress(taskIndex) {
+            const progressDiv = document.getElementById(`setup-progress-${taskIndex}`);
+            if (!progressDiv) return;
+            
+            const steps = ['dolphin', 'ip', 'gmail', 'fiverr'];
+            let completedSteps = 0;
+            
+            if (dayData[currentDay] && dayData[currentDay].tasks[taskIndex]) {
+                const progress = dayData[currentDay].tasks[taskIndex].setupProgress || {};
+                steps.forEach(step => {
+                    if (progress[step] && progress[step].completed) {
+                        completedSteps++;
+                    }
+                });
+            }
+            
+            const percentage = Math.round((completedSteps / steps.length) * 100);
+            let statusText = '';
+            let statusColor = '';
+            
+            if (completedSteps === 0) {
+                statusText = 'Not Started';
+                statusColor = '#666';
+            } else if (completedSteps === steps.length) {
+                statusText = `✅ All Steps Complete! (${completedSteps}/${steps.length})`;
+                statusColor = '#28a745';
+            } else {
+                statusText = `In Progress: ${completedSteps}/${steps.length} steps (${percentage}%)`;
+                statusColor = '#ff9800';
+            }
+            
+            progressDiv.innerHTML = `<span style="color: ${statusColor};">${statusText}</span>`;
+            
+            // Add progress bar
+            const progressBar = `
+                <div style="margin-top: 10px; background: #e0e0e0; height: 20px; border-radius: 10px; overflow: hidden;">
+                    <div style="width: ${percentage}%; height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.3s;"></div>
+                </div>
+            `;
+            progressDiv.innerHTML += progressBar;
+        }
+
+        // Click outside modal to close
+        window.onclick = function(event) {
+            const modal = document.getElementById('dayModal');
+            const messageModal = document.getElementById('messageModal');
+            const vpnModal = document.getElementById('vpnModal');
+            
+            if (event.target === modal) {
+                closeModal();
+            }
+            if (event.target === messageModal) {
+                closeMessageModal();
+            }
+            if (event.target === vpnModal) {
+                closeVpnModal();
+            }
+        }
+
+        // Allow Enter key to submit
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const confirmationInput = document.getElementById('confirmationText');
+                if (confirmationInput && document.getElementById('refreshNotification').style.display === 'block') {
+                    checkConfirmationText();
+                }
+            }
+        });
+
+        // Multiple initialization strategies for WordPress/Elementor compatibility
+        function tryInitialize() {
+            console.log('Attempting to initialize tracker...');
+            if (document.getElementById('daysGrid')) {
+                const grid = document.getElementById('daysGrid');
+                // Check if grid is empty or only has noscript/loading content
+                if (!grid.querySelector('.day-card')) {
+                    console.log('Grid found but empty, initializing...');
+                    initTracker();
+                } else {
+                    console.log('Grid already populated');
+                }
+            } else {
+                console.log('Grid not found yet, will retry...');
+            }
+        }
+        
+        // Strategy 1: DOMContentLoaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', tryInitialize);
+        } else {
+            // DOM already loaded
+            tryInitialize();
+        }
+        
+        // Strategy 2: Window load event
+        window.addEventListener('load', function() {
+            console.log('Window load event fired');
+            tryInitialize();
+        });
+        
+        // Strategy 3: jQuery ready (for WordPress)
+        if (typeof jQuery !== 'undefined') {
+            jQuery(document).ready(function() {
+                console.log('jQuery ready fired');
+                tryInitialize();
+            });
+        }
+        
+        // Strategy 4: Elementor Frontend Ready
+        if (typeof jQuery !== 'undefined') {
+            jQuery(window).on('elementor/frontend/init', function() {
+                console.log('Elementor frontend init');
+                setTimeout(tryInitialize, 100);
+            });
+        }
+        
+        // Strategy 5: Mutation Observer for dynamic content
+        if (typeof MutationObserver !== 'undefined') {
+            const observer = new MutationObserver(function(mutations) {
+                if (document.getElementById('daysGrid')) {
+                    observer.disconnect();
+                    tryInitialize();
+                }
+            });
+            
+            // Start observing
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+            
+            // Stop observing after 10 seconds
+            setTimeout(function() {
+                observer.disconnect();
+            }, 10000);
+        }
+        
+        // Strategy 6: Multiple delayed attempts
+        setTimeout(tryInitialize, 500);
+        setTimeout(tryInitialize, 1000);
+        setTimeout(tryInitialize, 2000);
+        setTimeout(tryInitialize, 5000);
+        
+        })(); // End IIFE
+    </script>
+</body>
+</html>
