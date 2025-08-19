@@ -1213,10 +1213,10 @@
                                     <h4 style="color: #007bff; margin-bottom: 10px;">📱 Step 1: Dolphin Anty Browser</h4>
                                     <p style="margin-bottom: 10px;">Open Dolphin Anty anti-detect browser with profile</p>
                                     <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'dolphin', 'new', 15)" style="background: #007bff;" ${dolphinCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                        <button class="message-btn setup-btn-dolphin" onclick="startSetupTimer(${index}, 'dolphin', 'new', 15)" style="background: #007bff;" ${dolphinCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
                                             🆕 New Profile (15 min)
                                         </button>
-                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'dolphin', 'existing', 5)" style="background: #28a745;" ${dolphinCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                        <button class="message-btn setup-btn-dolphin" onclick="startSetupTimer(${index}, 'dolphin', 'existing', 5)" style="background: #28a745;" ${dolphinCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
                                             📂 Existing Profile (5 min)
                                         </button>
                                     </div>
@@ -1239,10 +1239,10 @@
                                     <h4 style="color: #28a745; margin-bottom: 10px;">🌐 Step 2: IP Process</h4>
                                     <p style="margin-bottom: 10px;">Setup Indian IP from iproyal.com residential proxy</p>
                                     <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'ip', 'new', 30)" style="background: #dc3545;" ${!dolphinCompleted || ipCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                        <button class="message-btn setup-btn-ip" onclick="startSetupTimer(${index}, 'ip', 'new', 30)" style="background: #dc3545;" ${!dolphinCompleted || ipCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
                                             🛒 Purchase New IP (30 min)
                                         </button>
-                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'ip', 'existing', 10)" style="background: #28a745;" ${!dolphinCompleted || ipCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                        <button class="message-btn setup-btn-ip" onclick="startSetupTimer(${index}, 'ip', 'existing', 10)" style="background: #28a745;" ${!dolphinCompleted || ipCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
                                             📋 Use Existing IP (10 min)
                                         </button>
                                     </div>
@@ -1265,10 +1265,10 @@
                                     <h4 style="color: #ff9800; margin-bottom: 10px;">📧 Step 3: Gmail Process</h4>
                                     <p style="margin-bottom: 10px;">Setup Gmail account for Fiverr registration</p>
                                     <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'gmail', 'new', 30)" style="background: #ff9800;" ${!ipCompleted || gmailCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                        <button class="message-btn setup-btn-gmail" onclick="startSetupTimer(${index}, 'gmail', 'new', 30)" style="background: #ff9800;" ${!ipCompleted || gmailCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
                                             🆕 Create New Gmail (30 min)
                                         </button>
-                                        <button class="message-btn" onclick="startSetupTimer(${index}, 'gmail', 'existing', 10)" style="background: #28a745;" ${!ipCompleted || gmailCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                        <button class="message-btn setup-btn-gmail" onclick="startSetupTimer(${index}, 'gmail', 'existing', 10)" style="background: #28a745;" ${!ipCompleted || gmailCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
                                             👤 Use Existing Gmail (10 min)
                                         </button>
                                     </div>
@@ -1290,7 +1290,7 @@
                                     ${!gmailCompleted ? '<div class="lock-indicator" style="background: #ffc107; color: #856404; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem;">🔒 Complete previous step first</div>' : ''}
                                     <h4 style="color: #6f42c1; margin-bottom: 10px;">🎯 Step 4: Fiverr Account Process</h4>
                                     <p style="margin-bottom: 10px;">Complete Fiverr registration using the Gmail account</p>
-                                    <button class="message-btn" onclick="startSetupTimer(${index}, 'fiverr', 'new', 15)" style="background: #6f42c1;" ${!gmailCompleted || fiverrCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                                    <button class="message-btn setup-btn-fiverr" onclick="startSetupTimer(${index}, 'fiverr', 'new', 15)" style="background: #6f42c1;" ${!gmailCompleted || fiverrCompleted ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
                                         🚀 Start Fiverr Registration (15 min)
                                     </button>
                                     <div id="fiverr-timer-${index}" style="display: none;">
@@ -2000,10 +2000,15 @@
             }
             
             // Disable all buttons for this step
-            disableStepButtons(taskIndex, step, true);
-            
-            // Disable next steps
-            disableNextSteps(taskIndex, step, true);
+            const stepContainer = document.getElementById(`${step}-container-${taskIndex}`);
+            if (stepContainer) {
+                const buttons = stepContainer.querySelectorAll('button.setup-btn-' + step);
+                buttons.forEach(button => {
+                    button.disabled = true;
+                    button.style.opacity = '0.5';
+                    button.style.cursor = 'not-allowed';
+                });
+            }
             
             let timeRemaining = duration * 60; // Convert minutes to seconds
             
@@ -2067,23 +2072,65 @@
                 statusDiv.innerHTML = `<span style="color: #28a745;">✅ Completed at ${new Date().toLocaleTimeString()}</span>`;
             }
             
-            // Re-enable buttons for this step
-            disableStepButtons(taskIndex, step, false);
-            
-            // Enable next step
-            enableNextStep(taskIndex, step);
-            
             // Store completion in task data
             if (dayData[currentDay] && dayData[currentDay].tasks[taskIndex]) {
                 if (!dayData[currentDay].tasks[taskIndex].setupProgress) {
                     dayData[currentDay].tasks[taskIndex].setupProgress = {};
                 }
                 dayData[currentDay].tasks[taskIndex].setupProgress[step] = {
-                    ...dayData[currentDay].tasks[taskIndex].setupProgress[step],
                     completed: new Date().toISOString(),
                     inProgress: false
                 };
                 localStorage.setItem('60dayTracker', JSON.stringify(dayData));
+            }
+            
+            // Disable buttons for completed step
+            const stepContainer = document.getElementById(`${step}-container-${taskIndex}`);
+            if (stepContainer) {
+                const buttons = stepContainer.querySelectorAll('button.setup-btn-' + step);
+                buttons.forEach(button => {
+                    button.disabled = true;
+                    button.style.opacity = '0.5';
+                    button.style.cursor = 'not-allowed';
+                });
+            }
+            
+            // Enable next step
+            const steps = ['dolphin', 'ip', 'gmail', 'fiverr'];
+            const currentIndex = steps.indexOf(step);
+            
+            if (currentIndex < steps.length - 1) {
+                const nextStep = steps[currentIndex + 1];
+                const nextStepContainer = document.getElementById(`${nextStep}-container-${taskIndex}`);
+                
+                if (nextStepContainer) {
+                    // Remove lock indicator
+                    const lockDiv = nextStepContainer.querySelector('.lock-indicator');
+                    if (lockDiv) {
+                        lockDiv.remove();
+                    }
+                    
+                    // Enable buttons for next step
+                    const nextButtons = nextStepContainer.querySelectorAll('button.setup-btn-' + nextStep);
+                    nextButtons.forEach(button => {
+                        button.disabled = false;
+                        button.style.opacity = '1';
+                        button.style.cursor = 'pointer';
+                    });
+                    
+                    // Add ready indicator
+                    const readyDiv = document.createElement('div');
+                    readyDiv.className = 'ready-indicator';
+                    readyDiv.style.cssText = 'background: #d4edda; color: #155724; padding: 8px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9rem; animation: pulse 2s;';
+                    readyDiv.innerHTML = '✅ Step unlocked! You can proceed.';
+                    nextStepContainer.insertBefore(readyDiv, nextStepContainer.firstChild.nextSibling);
+                    
+                    // Remove ready indicator after 5 seconds
+                    setTimeout(() => {
+                        const indicator = nextStepContainer.querySelector('.ready-indicator');
+                        if (indicator) indicator.remove();
+                    }, 5000);
+                }
             }
             
             updateSetupProgress(taskIndex);
